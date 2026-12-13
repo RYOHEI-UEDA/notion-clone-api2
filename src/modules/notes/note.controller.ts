@@ -23,7 +23,7 @@ noteController.get('/', Auth, async (req: Request, res: Response) => {
         .where('note.userId = :userId', { userId })
         .andWhere(
           '(LOWER(note.title) LIKE :keyword OR LOWER(note.content) LIKE :keyword)',
-          { keyword: `%${keyword.toLowerCase()}%` }
+          { keyword: `%${keyword.toLowerCase()}%` },
         );
 
       // parentId が指定されている場合はさらにフィルタ
@@ -61,7 +61,7 @@ noteController.get('/', Auth, async (req: Request, res: Response) => {
 noteController.get('/:id', Auth, async (req: Request, res: Response) => {
   try {
     const userId = req.currentUser!.id;
-    const noteId = parseInt(req.params.id);
+    const noteId = parseInt(req.params.id as string);
 
     const note = await noteRepository.findOne({
       where: { id: noteId, userId },
@@ -115,7 +115,7 @@ noteController.post('/', Auth, async (req: Request, res: Response) => {
 noteController.patch('/:id', Auth, async (req: Request, res: Response) => {
   try {
     const userId = req.currentUser!.id;
-    const noteId = parseInt(req.params.id);
+    const noteId = parseInt(req.params.id as string);
     const { title, content } = req.body;
 
     // ノート存在確認と所有者チェック
@@ -152,7 +152,7 @@ noteController.patch('/:id', Auth, async (req: Request, res: Response) => {
 noteController.delete('/:id', Auth, async (req: Request, res: Response) => {
   try {
     const userId = req.currentUser!.id;
-    const noteId = parseInt(req.params.id);
+    const noteId = parseInt(req.params.id as string);
 
     // ノート存在確認と所有者チェック
     const note = await noteRepository.findOne({
@@ -177,4 +177,3 @@ noteController.delete('/:id', Auth, async (req: Request, res: Response) => {
 });
 
 export default noteController;
-
